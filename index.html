@@ -177,15 +177,29 @@
 
   <hr>
   <a href="https://github.com/omkarko10/Genomaniac" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-  <div class="caption" style="margin-top:6px">Unofficial browser port of omkarko10/Genomaniac (MIT). Built for bioinformatics research and education.</div>
+  <div class="caption" style="margin-top:6px">
+    <strong>Genomaniac</strong> is a project by
+    <strong><a href="https://github.com/omkarko10" target="_blank" rel="noopener noreferrer">Omkar Revankar</a></strong>
+    &mdash; his first Generative AI bioinformatics project, combining FastQC quality
+    assessment with Google Gemini. This page is an unofficial single-file
+    browser port (MIT).
+  </div>
 </aside>
 
 <main>
   <h1>Genomaniac</h1>
-  <div class="caption">AI-assisted sequencing quality analysis</div>
+  <div class="caption">AI-assisted sequencing quality analysis &middot; a project by
+    <a href="https://github.com/omkarko10" target="_blank" rel="noopener noreferrer">Omkar Revankar</a>
+    &middot; unofficial web port</div>
 
   <div id="empty-state">
-    <div class="alert alert-info" style="margin-top:20px">Choose a dataset from the sidebar and click Analyse Report.</div>
+    <div class="alert alert-info" style="margin-top:20px">Choose a dataset from the sidebar and click Analyse Report. New to this? The <strong>demo dataset</strong> is the easiest place to start.</div>
+    <p style="max-width:760px">DNA-sequencing machines produce millions of short DNA "reads".
+    <strong>FastQC</strong> is the standard health check for that raw data &mdash; it runs
+    a dozen sanity checks and labels each <strong>PASS</strong>, <strong>WARN</strong> or
+    <strong>FAIL</strong>. This page lets you read a FastQC report without installing
+    anything: it shows the numbers, flags what looks wrong, suggests next steps, and can
+    ask Google Gemini to interpret the evidence.</p>
     <h3>Explore sequencing quality</h3>
     <ul>
       <li>Analyse FastQC reports without writing code.</li>
@@ -215,7 +229,8 @@
   </div>
 
   <hr>
-  <div class="caption">Genomaniac | Research and educational use. Quality findings require scientific verification.</div>
+  <div class="caption">Genomaniac by Omkar Revankar (MIT) | Unofficial web port |
+    Research and educational use. Quality findings require scientific verification.</div>
 </main>
 
 <script>
@@ -886,8 +901,9 @@ function escapeHtml(s) {
 
 const SYMBOLS = { PASS: "&#128994; PASS", WARN: "&#128993; WARN", FAIL: "&#128308; FAIL" };
 
-function metricCard(label, value) {
-  return `<div class="metric"><div class="m-label">${escapeHtml(label)}</div><div class="m-value">${escapeHtml(value)}</div></div>`;
+function metricCard(label, value, hint) {
+  return `<div class="metric"><div class="m-label">${escapeHtml(label)}</div><div class="m-value">${escapeHtml(value)}</div>${
+    hint ? `<div class="caption" style="margin-top:4px">${escapeHtml(hint)}</div>` : ""}</div>`;
 }
 
 function renderStatusChart(counts) {
@@ -911,27 +927,57 @@ function renderOverview() {
   const duplication = metrics.duplication || {};
   const maxAdapter = adapters.maximum_adapter_content || {};
 
+  const demoNote = state.source === "demo" ? `
+    <div class="alert alert-info">
+      <strong>About this demo dataset.</strong> These 1,000 synthetic reads were built to
+      demonstrate a flagged report. Base-call quality itself is high (Q38.8), but an
+      Illumina sequencing adapter reaches <strong>30%</strong> near the read end
+      (positions 68&ndash;69) &mdash; that means many DNA fragments were shorter than the
+      read length, so the sequencer read into the adapter. The adapter also distorts the
+      per-base composition (the FAIL below) and shifts GC stats (the WARN). The usual
+      fix is adapter trimming, then re-running FastQC.
+    </div>` : "";
+
   $("#tab-overview").innerHTML = `
+    <details><summary>What am I looking at? &mdash; a 60-second guide</summary>
+      <div style="padding-top:8px; max-width:780px">
+        <p>FastQC runs ~10 checks on raw sequencing reads and labels each
+        <strong>PASS</strong>, <strong>WARN</strong> or <strong>FAIL</strong>.
+        WARN/FAIL are flags worth investigating, not automatic rejection.</p>
+        <ul>
+          <li><strong>Reads / length / bases</strong> &mdash; how much data the run produced.</li>
+          <li><strong>GC content</strong> &mdash; share of G/C bases; odd distributions can signal contamination or library bias.</li>
+          <li><strong>Phred quality (Q)</strong> &mdash; base-call confidence; Q30 &asymp; 99.9% accuracy. It typically drops toward the read end.</li>
+          <li><strong>Adapter content</strong> &mdash; leftover synthetic sequencing tags inside the reads; usually removed by trimming.</li>
+          <li><strong>Duplication</strong> &mdash; identical reads; high values can mean low library diversity or PCR over-amplification.</li>
+        </ul>
+        <p>Tabs: <strong>Quality Findings</strong> explains what was flagged and what to
+        do next, <strong>AI Report</strong> has Gemini's written interpretation, and
+        <strong>Export</strong> downloads everything.</p>
+      </div>
+    </details>
+    ${demoNote}
     <div class="metric-row">
-      ${metricCard("Passed", counts.PASS ?? 0)}
-      ${metricCard("Warnings", counts.WARN ?? 0)}
-      ${metricCard("Failed", counts.FAIL ?? 0)}
+      ${metricCard("Passed", counts.PASS ?? 0, "of 10 FastQC checks")}
+      ${metricCard("Warnings", counts.WARN ?? 0, "checks worth a look")}
+      ${metricCard("Failed", counts.FAIL ?? 0, "checks that flagged problems")}
     </div>
     ${renderStatusChart(counts)}
     <h2>Sequencing Statistics</h2>
     <div class="metric-row">
-      ${metricCard("Total Reads", formatNumber(stats["Total Sequences"] ?? "N/A"))}
-      ${metricCard("Read Length", addUnit(stats["Sequence length"], " bp"))}
-      ${metricCard("GC Content", addUnit(stats["%GC"], "%"))}
-      ${metricCard("Total Bases", stats["Total Bases"] ?? "N/A")}
+      ${metricCard("Total Reads", formatNumber(stats["Total Sequences"] ?? "N/A"), "DNA fragments sequenced")}
+      ${metricCard("Read Length", addUnit(stats["Sequence length"], " bp"), "bases per read")}
+      ${metricCard("GC Content", addUnit(stats["%GC"], "%"), "~40-60% is typical for many organisms")}
+      ${metricCard("Total Bases", stats["Total Bases"] ?? "N/A", "reads x read length")}
     </div>
     <h2>Quantitative Metrics</h2>
     <div class="metric-row">
-      ${metricCard("Mean Positional Phred Quality", quality.mean_positional_quality ?? "N/A")}
-      ${metricCard("Maximum Adapter Content", addUnit(maxAdapter.percentage, "%"))}
-      ${metricCard("Estimated Duplication", addUnit(duplication.estimated_duplication_percentage, "%"))}
+      ${metricCard("Mean Positional Phred Quality", quality.mean_positional_quality ?? "N/A", "Q30 = ~99.9% accuracy; higher is better")}
+      ${metricCard("Maximum Adapter Content", addUnit(maxAdapter.percentage, "%"), "worst adapter level at any read position")}
+      ${metricCard("Estimated Duplication", addUnit(duplication.estimated_duplication_percentage, "%"), "% of reads that look like identical copies")}
     </div>
     <h2>FastQC Module Results</h2>
+    <div class="caption">Every check FastQC ran on this file, with its traffic-light verdict.</div>
     <table><thead><tr><th>Module</th><th>Status</th></tr></thead><tbody>
       ${Object.entries(report.modules).map(([m, s]) =>
         `<tr><td>${escapeHtml(m)}</td><td>${SYMBOLS[s] || escapeHtml(s)}</td></tr>`).join("")}
@@ -940,7 +986,10 @@ function renderOverview() {
 
 function renderFindings() {
   const a = state.results.assessment;
-  let html = `<h2>Quality Findings</h2>`;
+  let html = `<h2>Quality Findings</h2>
+    <div class="caption" style="margin-bottom:8px">Rule-based flags generated from the module
+    statuses and extracted metrics &mdash; the same evidence the AI report interprets.
+    Each card says what was measured and what to consider next.</div>`;
   if (!a.findings.length) {
     html += `<div class="alert alert-success">No flagged quality findings.</div>`;
   }
@@ -970,7 +1019,9 @@ function getModel()   { return localStorage.getItem("genomaniac_model") || DEFAU
 
 function renderAiTab() {
   const a = $("#tab-ai");
-  let html = `<h2>AI-Assisted Interpretation</h2><div class="caption">Powered by Google Gemini</div>`;
+  let html = `<h2>AI-Assisted Interpretation</h2>
+    <div class="caption">Powered by Google Gemini &mdash; the model is shown only the
+    statistics and findings from the other tabs, never the raw sequences.</div>`;
 
   if (state.aiResult === null) {
     if (state.source === "demo") {

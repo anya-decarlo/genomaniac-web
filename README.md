@@ -1,8 +1,10 @@
-# Genomaniac — Web Port
+# Genomaniac — Community Web Version
 
-An unofficial single-page browser port of
+A **community-built** single-page browser port of
 [omkarko10/Genomaniac](https://github.com/omkarko10/Genomaniac)
-(original: Python CLI + Streamlit, MIT licensed).
+by Omkar Revankar (original: Python CLI + Streamlit, MIT licensed).
+
+**Official app:** https://genomaniac.streamlit.app
 
 Open `index.html` over HTTP and it replicates the Streamlit app:
 

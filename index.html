@@ -205,7 +205,7 @@
       <li>Analyse FastQC reports without writing code.</li>
       <li>Inspect sequencing statistics and quality metrics.</li>
       <li>Identify quality issues and recommended next steps.</li>
-      <li>Generate AI-assisted scientific interpretations.</li>
+      <li>Generate AI-assisted scientific interpretations — pre-generated for the demo, or live with your own Gemini API key (AI Report tab).</li>
       <li>Download structured analysis reports.</li>
     </ul>
   </div>
@@ -1025,21 +1025,25 @@ function renderAiTab() {
 
   if (state.aiResult === null) {
     if (state.source === "demo") {
-      html += `<div class="alert alert-info">Explore a pre-generated Gemini report, or generate a live interpretation with your own Gemini API key.</div>`;
-      html += `<button id="view-demo-ai" class="btn btn-primary btn-inline">View AI Interpretation</button>`;
-    } else {
-      html += `<div class="alert alert-info">Extracted FastQC statistics and findings are sent to Gemini.</div>`;
-      html += `<label class="checkbox"><input type="checkbox" id="ai-consent">
-        <span>I confirm that this report is suitable for sharing with an external AI service.</span></label>`;
+      html += `<h3 style="margin-top:18px">Option 1 &mdash; saved example (no key needed)</h3>
+        <div class="alert alert-info">View the author's pre-generated Gemini report for the demo dataset. No API call is made.</div>
+        <button id="view-demo-ai" class="btn btn-primary btn-inline">View AI Interpretation</button>`;
     }
 
     html += `
-      <div style="margin-top:18px">
-        <div class="caption" style="margin-bottom:4px">Gemini API key (stored only in this browser, never sent anywhere except Google):</div>
-        <input type="password" id="api-key" placeholder="GEMINI_API_KEY" value="${escapeHtml(getSavedKey())}" autocomplete="off">
-        <div class="caption" style="margin-bottom:4px">Model:</div>
+      <h3 style="margin-top:22px">${state.source === "demo" ? "Option 2 &mdash; " : ""}Live interpretation &mdash; use your own Gemini API key</h3>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;max-width:560px">
+        <div class="alert alert-info" style="margin-top:0">The extracted statistics and findings shown in the other tabs are sent to Gemini for interpretation. Raw sequences are never sent.</div>
+        <div style="margin-bottom:4px"><strong>Gemini API key</strong>
+          <span class="caption">&mdash; free from <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a></span></div>
+        <input type="password" id="api-key" placeholder="Paste your GEMINI_API_KEY here" value="${escapeHtml(getSavedKey())}" autocomplete="off">
+        <div class="caption">Stored only in this browser's localStorage; sent only to Google's Gemini API. Nothing is committed or shared.</div>
+        <div style="margin:10px 0 4px"><strong>Model</strong></div>
         <input type="text" id="api-model" value="${escapeHtml(getModel())}">
         <div class="caption">Default from the project's .env.example (LLM_MODEL). Change it if your key uses a different model.</div>
+        ${state.source === "upload" ? `
+        <label class="checkbox"><input type="checkbox" id="ai-consent">
+          <span>I confirm that this report is suitable for sharing with an external AI service.</span></label>` : ""}
         <button id="gen-ai" class="btn btn-primary btn-inline" style="margin-top:12px">Generate AI Interpretation</button>
         <button id="clear-key" class="btn btn-inline">Clear saved key</button>
       </div>`;

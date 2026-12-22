@@ -239,6 +239,10 @@
     transition: transform 0.15s;
   }
   details[open] summary::before { transform: rotate(90deg); }
+  details.inline { background: none; border: none; padding: 0; margin: 0; border-radius: 0; }
+  details.inline summary { color: var(--text); font-weight: 500; }
+  details.inline summary::before { color: var(--muted); font-size: 0.85em; }
+  details.inline p { margin: 8px 0 4px; max-width: 640px; }
   pre {
     background: var(--panel);
     border: 1px solid var(--border-soft);
@@ -1031,6 +1035,39 @@ function severityBadge(sev) {
   return `<span class="badge ${cls}"><span class="dot"></span>${escapeHtml(sev)}</span>`;
 }
 
+// Plain-English descriptions of each FastQC module (the checks FastQC runs).
+const MODULE_EXPLAINERS = {
+  "Basic Statistics":
+    "File-level facts: filename, file type, quality-score encoding, total reads, how many reads were flagged as poor quality, read length and overall %GC.",
+  "Per base sequence quality":
+    "The quality scores at every position along the read. Quality typically fades toward the read end — this module measures how much.",
+  "Per tile sequence quality":
+    "Whether low-quality reads cluster on specific flowcell tiles (Illumina). Clustering points to an instrument issue rather than a problem with the sample.",
+  "Per sequence quality scores":
+    "The distribution of each read's average quality. A large tail of low-quality reads triggers a warning.",
+  "Per base sequence content":
+    "The proportion of A, C, G and T at each read position. A random library sits near equal proportions — sharp skews often mean adapters or biased library preparation.",
+  "Per sequence GC content":
+    "Each read's GC percentage compared with the expected distribution. Extra peaks or shifts can indicate contamination or biased selection.",
+  "Per base N content":
+    "How often the sequencer failed to call a base at each position (reported as 'N'). High N means the base caller lost confidence there.",
+  "Sequence Length Distribution":
+    "Whether all reads share the same length. Uniform length is expected for many platforms; trimmed or variable-length data can look different.",
+  "Sequence Duplication Levels":
+    "How many reads are exact duplicates of others. High duplication can mean low library diversity or PCR over-amplification.",
+  "Overrepresented sequences":
+    "Individual sequences making up an unusually large share of all reads — commonly adapters, contaminants or genuine biological enrichment.",
+  "Adapter Content":
+    "How much known sequencing-adapter sequence is present at each read position. Adapter signal usually means DNA fragments were shorter than the read length and trimming is needed.",
+  "Kmer Content":
+    "Short sequence motifs that are enriched at specific read positions — a finer-grained way to detect adapters and other sequence bias."
+};
+
+function moduleExplainer(name) {
+  return MODULE_EXPLAINERS[name] ||
+    "A FastQC quality check. See this module's section in the original FastQC report for details.";
+}
+
 function metricCard(label, value, hint) {
   return `<div class="metric"><div class="m-label">${escapeHtml(label)}</div><div class="m-value">${escapeHtml(value)}</div>${
     hint ? `<div class="caption" style="margin-top:4px">${escapeHtml(hint)}</div>` : ""}</div>`;
@@ -1107,10 +1144,10 @@ function renderOverview() {
       ${metricCard("Estimated Duplication", addUnit(duplication.estimated_duplication_percentage, "%"), "% of reads that look like identical copies")}
     </div>
     <h2>FastQC Module Results</h2>
-    <div class="caption">Every check FastQC ran on this file, with its traffic-light verdict.</div>
+    <div class="caption">Every check FastQC ran on this file, with its verdict. Click a module name to see what it measures.</div>
     <table><thead><tr><th>Module</th><th>Status</th></tr></thead><tbody>
       ${Object.entries(report.modules).map(([m, s]) =>
-        `<tr><td>${escapeHtml(m)}</td><td>${statusBadge(s)}</td></tr>`).join("")}
+        `<tr><td><details class="inline"><summary>${escapeHtml(m)}</summary><p class="caption">${escapeHtml(moduleExplainer(m))}</p></details></td><td>${statusBadge(s)}</td></tr>`).join("")}
     </tbody></table>`;
 }
 

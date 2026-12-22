@@ -4,165 +4,286 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Genomaniac</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3c0 4.5 8 4.5 8 9s-8 4.5-8 9' stroke='%238B7CF6' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16 3c0 4.5-8 4.5-8 9s8 4.5 8 9' stroke='%234ADE80' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
   :root {
-    --bg: #0E1117;
-    --card: #111C2E;
-    --border: #263449;
-    --text: #FAFAFA;
-    --muted: #94A3B8;
+    --bg: #0B0E14;
+    --panel: #0E1219;
+    --card: #131824;
+    --border: #242C3D;
+    --border-soft: rgba(255, 255, 255, 0.06);
+    --text: #EEF1F7;
+    --muted: #8E97A8;
+    --accent: #8B7CF6;
+    --accent-strong: #7A68F0;
+    --link: #9EA9FF;
     --pass: #22C55E;
     --warn: #EAB308;
     --fail: #EF4444;
-    --primary: #FF4B4B;
   }
   * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       "Helvetica Neue", Arial, sans-serif;
     font-size: 15px;
     line-height: 1.55;
   }
+  ::selection { background: rgba(139, 124, 246, 0.35); }
+
+  /* ---------- layout ---------- */
   #sidebar {
     position: fixed;
     top: 0; left: 0; bottom: 0;
     width: 300px;
-    padding: 24px 20px;
-    background: #0B0F16;
-    border-right: 1px solid var(--border);
+    padding: 28px 22px;
+    background: var(--panel);
+    border-right: 1px solid var(--border-soft);
     overflow-y: auto;
   }
   main {
     margin-left: 300px;
-    padding: 32px 40px 64px;
+    padding: 44px 48px 80px;
     max-width: 1240px;
   }
-  h1 { letter-spacing: -1px; margin: 0 0 4px; font-size: 2.2rem; }
-  h2 { font-size: 1.4rem; margin: 28px 0 12px; }
-  h3 { font-size: 1.1rem; margin: 20px 0 8px; }
-  .caption { color: var(--muted); font-size: 0.85rem; }
-  .sb-title { font-size: 1.35rem; font-weight: 700; }
-  .sb-section { font-weight: 600; margin: 20px 0 10px; }
-  .sb-radio { display: block; margin: 8px 0; cursor: pointer; }
-  hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
-  a { color: #7AA7E8; }
+  h1 { letter-spacing: -0.03em; margin: 0 0 6px; font-size: 2.1rem; font-weight: 800; }
+  h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; margin: 34px 0 14px; }
+  h3 { font-size: 1rem; font-weight: 700; margin: 24px 0 8px; }
+  p { margin: 10px 0; }
+  .caption { color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+  hr { border: none; border-top: 1px solid var(--border-soft); margin: 24px 0; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- sidebar ---------- */
+  .logo-row { display: flex; align-items: center; gap: 10px; }
+  .logo-mark { color: var(--accent); display: inline-flex; }
+  .logo-name { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; }
+  .ver-pill {
+    margin-left: auto;
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
+    padding: 3px 9px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+  .sb-label {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--muted); text-transform: uppercase; margin: 26px 0 8px;
+  }
+  .sb-radio {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 12px; margin: 6px 0;
+    border: 1px solid var(--border-soft); border-radius: 10px;
+    cursor: pointer; font-weight: 500; font-size: 0.92rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .sb-radio:hover { border-color: var(--border); background: rgba(255,255,255,0.02); }
+  .sb-radio:has(input:checked) { border-color: var(--accent); background: rgba(139,124,246,0.08); }
+  .sb-radio input { accent-color: var(--accent); margin: 0; }
+
+  /* ---------- controls ---------- */
   .btn {
     display: block;
     width: 100%;
     margin: 8px 0;
-    padding: 9px 14px;
-    border-radius: 8px;
+    padding: 10px 16px;
+    border-radius: 10px;
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text);
+    font-family: inherit;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     cursor: pointer;
+    transition: filter 0.15s, border-color 0.15s, background 0.15s;
   }
-  .btn:hover { border-color: var(--muted); }
-  .btn-primary { background: var(--primary); border-color: var(--primary); }
-  .btn-primary:hover { background: #e33d3d; }
+  .btn:hover { border-color: #3A4560; background: rgba(255,255,255,0.03); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+    border: none;
+    box-shadow: 0 6px 18px rgba(122, 104, 240, 0.28);
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, var(--accent), var(--accent-strong)); filter: brightness(1.08); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-inline { width: auto; display: inline-block; }
-  .alert {
+  input[type="password"], input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
     border-radius: 10px;
-    padding: 12px 16px;
-    margin: 12px 0;
-    font-size: 0.92rem;
-  }
-  .alert-info    { background: rgba(28, 90, 168, 0.25); border: 1px solid rgba(28, 131, 225, 0.45); }
-  .alert-warning { background: rgba(255, 170, 0, 0.15); border: 1px solid rgba(255, 170, 0, 0.4); }
-  .alert-error   { background: rgba(255, 43, 43, 0.15); border: 1px solid rgba(255, 43, 43, 0.4); }
-  .alert-success { background: rgba(33, 195, 84, 0.15); border: 1px solid rgba(33, 195, 84, 0.4); }
-  .metric-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
-  .metric {
-    flex: 1 1 140px;
-    background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
+    background: var(--panel);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    margin: 4px 0;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .metric .m-label { color: var(--muted); font-size: 0.85rem; }
-  .metric .m-value { font-size: 1.8rem; font-weight: 600; }
-  .chart-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
-  .chart-row .c-label { width: 60px; text-align: right; font-size: 0.85rem; color: var(--muted); }
+  input[type="password"]:focus, input[type="text"]:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.18);
+  }
+  input[type="file"] { width: 100%; font-size: 0.84rem; color: var(--muted); margin: 6px 0; }
+  input[type="file"]::file-selector-button {
+    font-family: inherit; font-weight: 600; font-size: 0.82rem;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 12px; margin-right: 10px; cursor: pointer;
+  }
+  input[type="file"]::file-selector-button:hover { border-color: #3A4560; }
+  input[type="checkbox"] { accent-color: var(--accent); margin-top: 3px; }
+  label.checkbox { display: flex; gap: 9px; align-items: flex-start; margin: 12px 0; font-size: 0.9rem; }
+
+  /* ---------- alerts ---------- */
+  .alert {
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin: 14px 0;
+    font-size: 0.92rem;
+    border: 1px solid;
+    border-left-width: 3px;
+  }
+  .alert-info    { background: rgba(59,130,246,0.08);  border-color: rgba(59,130,246,0.3);  border-left-color: #3B82F6; }
+  .alert-warning { background: rgba(234,179,8,0.08);   border-color: rgba(234,179,8,0.28);  border-left-color: var(--warn); }
+  .alert-error   { background: rgba(239,68,68,0.08);   border-color: rgba(239,68,68,0.28);  border-left-color: var(--fail); }
+  .alert-success { background: rgba(34,197,94,0.08);   border-color: rgba(34,197,94,0.28);  border-left-color: var(--pass); }
+
+  /* ---------- metric cards ---------- */
+  .metric-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+  .metric {
+    flex: 1 1 150px;
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px;
+    transition: border-color 0.15s;
+  }
+  .metric:hover { border-color: var(--border); }
+  .metric .m-label {
+    color: var(--muted); font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.09em; text-transform: uppercase;
+  }
+  .metric .m-value {
+    font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; margin-top: 5px;
+  }
+  .metric .caption { margin-top: 7px; font-size: 0.78rem; }
+
+  /* ---------- badges ---------- */
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.pass { color: #4ADE80; background: rgba(34,197,94,0.13); }
+  .badge.warn { color: #FACC15; background: rgba(234,179,8,0.13); }
+  .badge.fail { color: #F87171; background: rgba(239,68,68,0.13); }
+  .badge.review { color: #60A5FA; background: rgba(59,130,246,0.13); }
+
+  /* ---------- chart ---------- */
+  .chart-row { display: flex; align-items: center; gap: 12px; margin: 9px 0; }
+  .chart-row .c-label { width: 56px; text-align: right; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
   .chart-track { flex: 1; }
-  .chart-bar { height: 26px; border-radius: 0 6px 6px 0; min-width: 2px; }
-  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 24px 0 18px; flex-wrap: wrap; }
+  .chart-bar { height: 24px; border-radius: 7px; min-width: 3px; transition: width 0.4s ease; }
+  .chart-row .c-count { width: 30px; font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---------- table ---------- */
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border-soft); }
+  th {
+    color: var(--muted); font-weight: 700; font-size: 0.72rem;
+    letter-spacing: 0.09em; text-transform: uppercase;
+  }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  /* ---------- tabs ---------- */
+  .tabs {
+    display: flex; gap: 4px;
+    border-bottom: 1px solid var(--border-soft);
+    margin: 28px 0 20px; flex-wrap: wrap;
+  }
   .tab-btn {
     background: none; border: none; color: var(--muted);
-    padding: 8px 16px; font-size: 0.95rem; cursor: pointer;
-    border-bottom: 2px solid transparent; font-weight: 600;
+    padding: 10px 16px; font-family: inherit; font-size: 0.92rem;
+    cursor: pointer; border-bottom: 2px solid transparent; font-weight: 600;
+    transition: color 0.15s, border-color 0.15s;
   }
-  .tab-btn.active { color: var(--text); border-bottom-color: var(--primary); }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
+
+  /* ---------- misc ---------- */
   details {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 16px;
-    margin: 12px 0;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin: 14px 0;
   }
-  details summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+  details summary {
+    cursor: pointer; color: var(--muted); font-size: 0.9rem; font-weight: 600;
+    list-style: none;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before {
+    content: "\203A"; display: inline-block; margin-right: 8px;
+    color: var(--accent); font-weight: 700;
+    transition: transform 0.15s;
+  }
+  details[open] summary::before { transform: rotate(90deg); }
   pre {
-    background: #0B0F16;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
     padding: 14px;
     overflow-x: auto;
     font-size: 0.82rem;
-    line-height: 1.4;
+    line-height: 1.45;
   }
-  input[type="file"] {
-    width: 100%;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin: 6px 0;
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px 20px;
+    max-width: 580px;
   }
-  input[type="password"], input[type="text"] {
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #0B0F16;
-    color: var(--text);
-    font-size: 0.9rem;
-    margin: 4px 0;
-  }
-  label.checkbox { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; font-size: 0.9rem; }
-  .md h2, .md h3, .md h4 { margin: 18px 0 8px; }
-  .md h2 { font-size: 1.35rem; } .md h3 { font-size: 1.15rem; } .md h4 { font-size: 1rem; }
-  .finding-head { font-weight: 600; margin-bottom: 2px; }
+  .md h2, .md h3, .md h4 { margin: 20px 0 8px; }
+  .md h2 { font-size: 1.3rem; } .md h3 { font-size: 1.12rem; } .md h4 { font-size: 1rem; }
+  .finding-head { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 4px; }
   .two-col { display: flex; gap: 24px; flex-wrap: wrap; }
   .two-col > div { flex: 1 1 280px; }
   .spinner {
     display: inline-block; width: 14px; height: 14px;
-    border: 2px solid var(--muted); border-top-color: transparent;
+    border: 2px solid rgba(255,255,255,0.5); border-top-color: transparent;
     border-radius: 50%; animation: spin 0.8s linear infinite;
-    vertical-align: -2px; margin-right: 6px;
+    vertical-align: -2px; margin-right: 7px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 800px) {
-    #sidebar { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border); }
-    main { margin-left: 0; padding: 24px 18px 48px; }
+    #sidebar { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--border-soft); }
+    main { margin-left: 0; padding: 28px 18px 56px; }
   }
 </style>
 </head>
 <body>
 
 <aside id="sidebar">
-  <div class="sb-title">&#129516; Genomaniac</div>
-  <div class="caption">v0.1.1 &middot; web port</div>
+  <div class="logo-row">
+    <span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3c0 4.5 8 4.5 8 9s-8 4.5-8 9"/><path d="M16 3c0 4.5-8 4.5-8 9s8 4.5 8 9"/><path d="M9.6 6h4.8"/><path d="M9.6 18h4.8"/><path d="M10.4 12h3.2"/></svg></span>
+    <span class="logo-name">Genomaniac</span>
+    <span class="ver-pill">v0.1.1</span>
+  </div>
+  <div class="caption" style="margin-top:3px">web port</div>
 
-  <div class="sb-section">Data Source</div>
+  <div class="sb-label">Data Source</div>
   <label class="sb-radio"><input type="radio" name="source" value="demo" checked> Try demo dataset</label>
   <label class="sb-radio"><input type="radio" name="source" value="upload"> Upload FastQC report</label>
 
@@ -899,7 +1020,16 @@ function escapeHtml(s) {
 
 // ---------- rendering ----------
 
-const SYMBOLS = { PASS: "&#128994; PASS", WARN: "&#128993; WARN", FAIL: "&#128308; FAIL" };
+function statusBadge(status) {
+  const cls = String(status).toLowerCase();
+  if (!["pass", "warn", "fail"].includes(cls)) return escapeHtml(status);
+  return `<span class="badge ${cls}"><span class="dot"></span>${escapeHtml(status)}</span>`;
+}
+
+function severityBadge(sev) {
+  const cls = sev === "FAIL" ? "fail" : sev === "WARN" ? "warn" : "review";
+  return `<span class="badge ${cls}"><span class="dot"></span>${escapeHtml(sev)}</span>`;
+}
 
 function metricCard(label, value, hint) {
   return `<div class="metric"><div class="m-label">${escapeHtml(label)}</div><div class="m-value">${escapeHtml(value)}</div>${
@@ -914,7 +1044,7 @@ function renderStatusChart(counts) {
     const w = Math.round((values[i] / max) * 100);
     return `<div class="chart-row"><div class="c-label">${s}</div>
       <div class="chart-track"><div class="chart-bar" style="width:${w}%;background:${colors[s]}"></div></div>
-      <div class="c-label" style="width:30px;text-align:left">${values[i]}</div></div>`;
+      <div class="c-count">${values[i]}</div></div>`;
   }).join("");
 }
 
@@ -980,7 +1110,7 @@ function renderOverview() {
     <div class="caption">Every check FastQC ran on this file, with its traffic-light verdict.</div>
     <table><thead><tr><th>Module</th><th>Status</th></tr></thead><tbody>
       ${Object.entries(report.modules).map(([m, s]) =>
-        `<tr><td>${escapeHtml(m)}</td><td>${SYMBOLS[s] || escapeHtml(s)}</td></tr>`).join("")}
+        `<tr><td>${escapeHtml(m)}</td><td>${statusBadge(s)}</td></tr>`).join("")}
     </tbody></table>`;
 }
 
@@ -996,7 +1126,7 @@ function renderFindings() {
   for (const f of a.findings) {
     const cls = f.severity === "FAIL" ? "alert-error" : "alert-warning";
     html += `<div class="alert ${cls}">
-      <div class="finding-head">${escapeHtml(f.severity)} &mdash; ${escapeHtml(f.module)}</div>
+      <div class="finding-head">${severityBadge(f.severity)}<span>${escapeHtml(f.module)}</span></div>
       <div>${escapeHtml(f.evidence)}</div>
       <div class="caption">Recommendation: ${escapeHtml(f.recommendation)}</div>
     </div>`;
@@ -1032,7 +1162,7 @@ function renderAiTab() {
 
     html += `
       <h3 style="margin-top:22px">${state.source === "demo" ? "Option 2 &mdash; " : ""}Live interpretation &mdash; use your own Gemini API key</h3>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;max-width:560px">
+      <div class="panel">
         <div class="alert alert-info" style="margin-top:0">The extracted statistics and findings shown in the other tabs are sent to Gemini for interpretation. Raw sequences are never sent.</div>
         <div style="margin-bottom:4px"><strong>Gemini API key</strong>
           <span class="caption">&mdash; free from <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a></span></div>
